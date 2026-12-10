@@ -1,0 +1,22 @@
+{
+  "run": "effb0_sampler",
+  "arch": "efficientnet_b0",
+  "pretrained": true,
+  "imbalance": "sampler",
+  "hflip": false,
+  "params_millions": 4.02,
+  "best_epoch": 11,
+  "epochs_run": 17,
+  "train_minutes": 10.2,
+  "val_macro_f1": 0.941875272292955,
+  "val_balanced_accuracy": 0.9546674235656235,
+  "val_accuracy": 0.9485342019543974,
+  "val_recall_per_class": {
+    "Fetal abdomen": 0.9775280898876404,
+    "Fetal brain": 0.9846938775510204,
+    "Fetal femur": 0.8970588235294118,
+    "Fetal thorax": 0.9719626168224299,
+    "Maternal cervix": 1.0,
+    "Other": 0.8967611336032388
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "onnx_file": "plane_classifier.onnx",
+  "opset": 17,
+  "checkpoint": "checkpoints/convnext_tiny_weights/best.pt",
+  "arch": "convnext_tiny",
+  "torch": "2.14.1+cu130",
+  "onnxruntime_provider": "CUDAExecutionProvider",
+  "tensorrt": "11.5.0.63"
+}

@@ -1,0 +1,11 @@
+Validation results per run (test set not used for selection)
+
+| run                   | arch            | pretrained   | imbalance   | hflip   |   params_millions |   best_epoch |   train_minutes |   val_macro_f1 |   val_balanced_accuracy |   val_accuracy |   val_recall_abdomen |   val_min_class_recall |
+|:----------------------|:----------------|:-------------|:------------|:--------|------------------:|-------------:|----------------:|---------------:|------------------------:|---------------:|---------------------:|-----------------------:|
+| convnext_tiny_weights | convnext_tiny   | True         | weights     | False   |           27.8200 |           13 |         16.8000 |         0.9556 |                  0.9610 |         0.9583 |               0.9663 |                 0.9231 |
+| resnet18_weights      | resnet18        | True         | weights     | False   |           11.1800 |           19 |         10.3000 |         0.9425 |                  0.9543 |         0.9479 |               0.9663 |                 0.8927 |
+| effb0_sampler         | efficientnet_b0 | True         | sampler     | False   |            4.0200 |           11 |         10.2000 |         0.9419 |                  0.9547 |         0.9485 |               0.9775 |                 0.8968 |
+| effb0_no_imbalance    | efficientnet_b0 | True         | none        | False   |            4.0200 |           13 |         11.4000 |         0.9416 |                  0.9499 |         0.9479 |               0.9775 |                 0.8676 |
+| effb0_weights_hflip   | efficientnet_b0 | True         | weights     | True    |            4.0200 |           18 |         12.2000 |         0.9389 |                  0.9501 |         0.9459 |               0.9775 |                 0.8824 |
+| effb0_weights         | efficientnet_b0 | True         | weights     | False   |            4.0200 |           13 |         11.8000 |         0.9381 |                  0.9518 |         0.9446 |               0.9775 |                 0.8887 |
+| effb0_scratch         | efficientnet_b0 | False        | weights     | False   |            4.0200 |           16 |         12.3000 |         0.9071 |                  0.9237 |         0.9179 |               0.9101 |                 0.8502 |

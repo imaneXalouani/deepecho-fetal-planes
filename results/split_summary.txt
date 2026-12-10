@@ -1,0 +1,42 @@
+Images per class and split
+split            train  val  test
+Plane                            
+Fetal abdomen      489   89   133
+Fetal brain       2068  392   632
+Fetal femur        694  136   210
+Fetal thorax      1146  214   358
+Maternal cervix   1090  210   326
+Other             2767  494   952
+
+Share of each class within a split (%)
+split            train   val  test
+Plane                             
+Fetal abdomen      5.9   5.8   5.1
+Fetal brain       25.1  25.5  24.2
+Fetal femur        8.4   8.9   8.0
+Fetal thorax      13.9  13.9  13.7
+Maternal cervix   13.2  13.7  12.5
+Other             33.5  32.2  36.5
+
+Images and patients per split
+train:   8254 images,  1198 patients
+val  :   1535 images,   241 patients
+test :   2611 images,   353 patients
+
+Images per patient: min 1, median 4, max 88
+
+Images per ultrasound machine and split
+split        train  val  test
+US_Machine                   
+Aloka         3350  589  1175
+Other          228   30    84
+Voluson E6    3861  766  1235
+Voluson S10    815  150   117
+
+Images per operator and split
+split     train  val  test
+Operator                  
+Op. 1      1861  402   529
+Op. 2      1590  291   554
+Op. 3      2324  404   832
+Other      2479  438   696

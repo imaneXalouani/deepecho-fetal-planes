@@ -1,0 +1,60 @@
+{
+  "accuracy": 0.9532746074301034,
+  "balanced_accuracy": 0.9579548334865047,
+  "macro_f1": 0.9450039750262472,
+  "ece": 0.08194224115807815,
+  "per_class": {
+    "Fetal abdomen": {
+      "precision": 0.8873239436619719,
+      "recall": 0.9473684210526315,
+      "f1": 0.9163636363636364,
+      "support": 133
+    },
+    "Fetal brain": {
+      "precision": 0.9858044164037855,
+      "recall": 0.9889240506329114,
+      "f1": 0.9873617693522907,
+      "support": 632
+    },
+    "Fetal femur": {
+      "precision": 0.8297872340425532,
+      "recall": 0.9285714285714286,
+      "f1": 0.8764044943820225,
+      "support": 210
+    },
+    "Fetal thorax": {
+      "precision": 0.9354838709677419,
+      "recall": 0.9720670391061452,
+      "f1": 0.9534246575342465,
+      "support": 358
+    },
+    "Maternal cervix": {
+      "precision": 1.0,
+      "recall": 0.9969325153374233,
+      "f1": 0.9984639016897081,
+      "support": 326
+    },
+    "Other": {
+      "precision": 0.9634551495016611,
+      "recall": 0.9138655462184874,
+      "f1": 0.9380053908355795,
+      "support": 952
+    }
+  },
+  "macro_auc_ovr": 0.9922654240294997,
+  "checkpoint": "checkpoints/convnext_tiny_weights/best.pt",
+  "arch": "convnext_tiny",
+  "subset": "test",
+  "n_images": 2611,
+  "bootstrap": {
+    "n_resamples": 1000,
+    "macro_f1_95ci": [
+      0.9313058454336351,
+      0.9565602779697606
+    ],
+    "balanced_accuracy_95ci": [
+      0.9473134148556994,
+      0.96823383309505
+    ]
+  }
+}

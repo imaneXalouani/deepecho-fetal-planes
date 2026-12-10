@@ -1,0 +1,15 @@
+By US_Machine
+  Aloka                n= 1175  accuracy=0.965  macro-F1=0.947
+  Other                n=   84  accuracy=0.905  macro-F1=0.755
+  Voluson E6           n= 1235  accuracy=0.946  macro-F1=0.917
+  Voluson S10          n=  117  accuracy=0.949  macro-F1=0.946
+By Operator
+  Op. 1                n=  529  accuracy=0.947  macro-F1=0.907
+  Op. 2                n=  554  accuracy=0.940  macro-F1=0.905
+  Op. 3                n=  832  accuracy=0.951  macro-F1=0.944
+  Other                n=  696  accuracy=0.971  macro-F1=0.949
+Fetal brain recall by sub-plane
+  Other                n=   32  recall=0.875
+  Trans-cerebellum     n=  131  recall=0.992
+  Trans-thalamic       n=  353  recall=0.994
+  Trans-ventricular    n=  116  recall=1.000
