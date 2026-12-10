@@ -94,27 +94,58 @@ class OrtRunner:
         return self.session.run(["logits"], {"image": x})[0]
 
 
+def fp16_onnx_bytes(onnx_path: Path, out_path: Path) -> bytes:
+    """FP16 copy of the ONNX model for a strongly typed TensorRT FP16 engine.
+
+    keep_io_types=True keeps the input and output in FP32, so callers do not
+    change; only the weights and internal computations become FP16.
+    """
+    import onnx
+    from onnxruntime.transformers.float16 import convert_float_to_float16
+
+    model16 = convert_float_to_float16(onnx.load(str(onnx_path)), keep_io_types=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    onnx.save(model16, str(out_path))
+    return out_path.read_bytes()
+
+
 class TrtRunner:
     """Builds a TensorRT engine from the ONNX file and runs it with PyTorch CUDA buffers."""
+
+    logger = None   # one TensorRT logger per process (TensorRT warns when a second one is created)
 
     def __init__(self, onnx_path: Path, engine_path: Path, fp16: bool, max_batch: int):
         import tensorrt as trt
         self.trt = trt
         self.name, self.precision = "TensorRT", "FP16" if fp16 else "FP32"
-        logger = trt.Logger(trt.Logger.WARNING)
+        if TrtRunner.logger is None:
+            TrtRunner.logger = trt.Logger(trt.Logger.WARNING)
+        logger = TrtRunner.logger
 
+        # Older TensorRT: precision is a builder flag ("weakly typed").
+        # TensorRT 10+ prefers, and 11 requires, "strongly typed" networks: the
+        # precision comes from the ONNX types, so FP16 needs an FP16 ONNX file.
+        legacy_fp16_flag = hasattr(trt.BuilderFlag, "FP16")
+        model_bytes = onnx_path.read_bytes()
+        flags = 0
         major = int(trt.__version__.split(".")[0])
-        flags = 0 if major >= 10 else 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+        if major < 10:
+            flags |= 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+        if fp16 and not legacy_fp16_flag:
+            model_bytes = fp16_onnx_bytes(onnx_path, engine_path.with_suffix(".onnx"))
+            if hasattr(trt.NetworkDefinitionCreationFlag, "STRONGLY_TYPED"):
+                flags |= 1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
+
         builder = trt.Builder(logger)
         network = builder.create_network(flags)
         parser = trt.OnnxParser(network, logger)
-        if not parser.parse(onnx_path.read_bytes()):
+        if not parser.parse(model_bytes):
             errors = [str(parser.get_error(i)) for i in range(parser.num_errors)]
             raise RuntimeError(f"TensorRT could not parse the ONNX file: {errors}")
 
         config = builder.create_builder_config()
         config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 2 << 30)
-        if fp16:
+        if fp16 and legacy_fp16_flag:
             config.set_flag(trt.BuilderFlag.FP16)
         # The dynamic batch axis needs a range: min 1, optimized for 1 (live video), max max_batch.
         profile = builder.create_optimization_profile()
