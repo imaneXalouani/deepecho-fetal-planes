@@ -1,9 +1,15 @@
 """Step 1: patient-grouped train / validation / test split of FETAL_PLANES_DB.
 
-Test set       = the official test split shipped with the dataset (Train == 0).
-Validation set = about 1/6 of the training patients, chosen with
-                 StratifiedGroupKFold (grouped by patient, stratified by class).
-Train set      = the remaining training patients.
+The CSV provided with the test (FETAL_PLANES_DB_data_no_train.csv) has the
+official train/test column removed, so the split is built here, always by
+patient and stratified by class, with StratifiedGroupKFold:
+
+Test set       = 1/5 of all patients (about 20% of images).
+Validation set = 1/6 of the remaining patients (about 13% of images).
+Train set      = the rest (about 67% of images).
+
+If a CSV still has the official "Train" column, --official-test uses it for
+the test set instead.
 
 Outputs:
     data/split.csv             one row per image with a "split" column
@@ -16,10 +22,11 @@ Usage:
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
-REQUIRED_COLUMNS = ["Image_name", "Patient_num", "Plane", "Train"]
+REQUIRED_COLUMNS = ["Image_name", "Patient_num", "Plane"]
 SPLIT_ORDER = ["train", "val", "test"]
 
 
@@ -36,29 +43,42 @@ def load_metadata(csv_path: Path) -> pd.DataFrame:
         )
 
     df["Plane"] = df["Plane"].astype(str).str.strip()
-    df["Train"] = pd.to_numeric(df["Train"], errors="raise").astype(int)
+    if "Train" in df.columns:
+        df["Train"] = pd.to_numeric(df["Train"], errors="raise").astype(int)
     return df
 
 
-def make_split(df: pd.DataFrame, val_folds: int, seed: int) -> pd.DataFrame:
-    """Add a "split" column: official test set, plus a grouped validation set."""
-    test = df[df["Train"] == 0].copy()
-    trainval = df[df["Train"] == 1].copy().reset_index(drop=True)
+def grouped_holdout(df: pd.DataFrame, n_folds: int, seed: int) -> np.ndarray:
+    """Boolean mask of about 1/n_folds of the patients, stratified by class.
 
-    splitter = StratifiedGroupKFold(
-        n_splits=val_folds, shuffle=True, random_state=seed
-    )
-    # Only the first of the val_folds folds is needed: it becomes validation.
-    _, val_idx = next(
-        splitter.split(
-            trainval, y=trainval["Plane"], groups=trainval["Patient_num"]
-        )
-    )
+    StratifiedGroupKFold keeps every patient in a single fold (grouped) while
+    keeping class shares similar across folds (stratified). Only the first
+    fold is used as the held-out part.
+    """
+    splitter = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+    _, held_idx = next(splitter.split(df, y=df["Plane"], groups=df["Patient_num"]))
+    mask = np.zeros(len(df), dtype=bool)
+    mask[held_idx] = True
+    return mask
 
-    trainval["split"] = "train"
-    trainval.loc[val_idx, "split"] = "val"
-    test["split"] = "test"
-    return pd.concat([trainval, test], ignore_index=True)
+
+def make_split(df: pd.DataFrame, test_folds: int, val_folds: int, seed: int,
+               official_test: bool) -> pd.DataFrame:
+    """Add a "split" column with values train / val / test."""
+    df = df.copy().reset_index(drop=True)
+    if official_test:
+        if "Train" not in df.columns:
+            raise ValueError("--official-test needs a 'Train' column in the CSV")
+        is_test = (df["Train"] == 0).to_numpy()
+    else:
+        is_test = grouped_holdout(df, test_folds, seed)
+
+    df["split"] = np.where(is_test, "test", "train")
+    trainval = df[~is_test]
+    # A different seed for the second split keeps the two draws independent.
+    is_val = grouped_holdout(trainval.reset_index(drop=True), val_folds, seed + 1)
+    df.loc[trainval.index[is_val], "split"] = "val"
+    return df
 
 
 def check_no_patient_leak(df: pd.DataFrame) -> None:
@@ -124,14 +144,18 @@ def main() -> None:
     parser.add_argument("--images", type=Path, default=None, help="image folder (optional check)")
     parser.add_argument("--out", type=Path, default=Path("data/split.csv"))
     parser.add_argument("--summary", type=Path, default=Path("results/split_summary.txt"))
-    parser.add_argument("--val-folds", type=int, default=6, help="1/val_folds of train patients go to val")
+    parser.add_argument("--test-folds", type=int, default=5, help="1/test_folds of all patients go to test")
+    parser.add_argument("--val-folds", type=int, default=6, help="1/val_folds of remaining patients go to val")
+    parser.add_argument("--official-test", action="store_true", help="use the CSV's Train column for test")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     df = load_metadata(args.csv)
     print(f"Loaded {len(df)} images, columns: {list(df.columns)}")
+    if "Train" not in df.columns:
+        print("No official 'Train' column: building a patient-grouped, stratified test split.")
 
-    df = make_split(df, args.val_folds, args.seed)
+    df = make_split(df, args.test_folds, args.val_folds, args.seed, args.official_test)
     check_no_patient_leak(df)
     print("Check passed: no patient appears in two splits.")
 
