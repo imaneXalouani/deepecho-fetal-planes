@@ -1,0 +1,30 @@
+# Conda environment for the DeepEcho fetal plane classification test.
+# Create it with:  conda env create -f environment.yml
+# Activate it with: conda activate deepecho-planes
+# Exact versions are pinned at the end of the project, from the versions
+# that produced the results in results/.
+
+name: deepecho-planes
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - pillow
+  - tqdm
+  - pyyaml
+  - pip:
+      - torch
+      - torchvision
+      - timm
+      - onnx
+      - onnxruntime-gpu
+      - grad-cam
+      # TensorRT needs an NVIDIA GPU and is installed on that machine only:
+      #   pip install tensorrt
