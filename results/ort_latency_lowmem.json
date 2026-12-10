@@ -1,0 +1,12 @@
+{
+  "setting": "same as ort_latency_diagnosis.json, but 12.5 GB of GPU memory held by a PyTorch tensor in the same process",
+  "reserved_gb_by_pytorch": 12.501123072,
+  "nodes_per_provider": {
+    "CUDAExecutionProvider": 2000
+  },
+  "run_exhaustive_ms": 62.22273550019963,
+  "run_heuristic_ms": 63.31883650000236,
+  "run_default_ms": 230.86941700012176,
+  "iobinding_heuristic_ms": 62.253678999695694,
+  "onnxruntime": "1.32.0"
+}

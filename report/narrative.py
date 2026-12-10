@@ -79,10 +79,12 @@ NARRATIVE = {
     ),
     "export_comment": (
         "All four runtimes give the <b>same top-1 class on 100% of test images</b> and the same macro-F1. "
-        "FP32 differences are floating-point noise (at most 2e-6); FP16 differences are larger (up to 0.014 in "
+        "FP32 differences are floating-point noise (at most 2e-6); FP16 differences are larger (up to 0.013 in "
         "probability) but flip no prediction. TensorRT FP16 is 3.2 times faster than PyTorch (2.1 ms vs 6.7 ms), "
-        "well within the 33 ms budget of a 30 fps video. ONNX Runtime CUDA was slow at batch 1 (62.5 ms); "
-        "not profiled yet, the likely causes are operators falling back to CPU and host-to-device copies on every call."
+        "well within the 33 ms budget of a 30 fps video. The slow ONNX Runtime figure (62.5 ms) is a benchmark "
+        "artifact, diagnosed with src/bench_ort.py: alone on the GPU it runs in 4.8 ms with every node on CUDA, "
+        "and it slows to 62 ms when 12.5 GB of GPU memory is taken, as by PyTorch and the TensorRT engines in "
+        "the shared comparison process, because cuDNN then lacks workspace for its fast convolution kernels."
     ),
     "next": [
         "<b>Live video:</b> per-frame TensorRT FP16 inference on the ultrasound fan, probabilities smoothed over "

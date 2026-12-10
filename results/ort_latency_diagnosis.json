@@ -1,0 +1,11 @@
+{
+  "setting": "fresh process, GPU otherwise free (Tesla T4), batch 1, median of 200 runs",
+  "nodes_per_provider": {
+    "CUDAExecutionProvider": 2000
+  },
+  "run_exhaustive_ms": 4.791146500338073,
+  "run_heuristic_ms": 4.8041034997368115,
+  "run_default_ms": 207.39824149950437,
+  "iobinding_heuristic_ms": 4.926771499867755,
+  "onnxruntime": "1.32.0"
+}

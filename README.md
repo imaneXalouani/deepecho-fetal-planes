@@ -31,9 +31,11 @@ Runtime agreement on the same 2,611 test tensors (Tesla T4, batch-1 latency, [`r
 | Runtime | Top-1 agreement vs PyTorch | Max abs. prob. difference | Latency |
 | --- | --- | --- | --- |
 | PyTorch FP32 | reference | 0 | 6.69 ms |
-| ONNX Runtime FP32 (CUDA) | 100% | 1.9e-6 | 62.5 ms |
+| ONNX Runtime FP32 (CUDA) | 100% | 1.9e-6 | 62.5 ms (4.8 ms alone, see below) |
 | TensorRT FP32 | 100% | 1.9e-6 | 5.47 ms |
 | TensorRT FP16 | 100% | 1.3e-2 | 2.09 ms |
+
+The ONNX Runtime latency in the shared comparison process is a benchmark artifact: `src/bench_ort.py` measures 4.8 ms with the GPU otherwise free and 62 ms when 12.5 GB of GPU memory is taken, because cuDNN then lacks workspace for its fast convolution kernels ([`results/ort_latency_diagnosis.json`](results/ort_latency_diagnosis.json), [`results/ort_latency_lowmem.json`](results/ort_latency_lowmem.json)).
 
 Main failure mode: 67% of errors are non-standard frames ("Other") predicted as a standard plane, mostly other long bones taken for a femur. Details in the report and in `results/test_errors.csv`, `results/test_worst_errors.png`, `results/test_gradcam_errors.png`.
 
@@ -52,6 +54,7 @@ The ONNX file is stored with Git LFS (`git lfs install` before cloning to get th
 | `src/summarize_runs.py` | Ranks all experiments on validation macro-F1 |
 | `src/evaluate.py` | Test metrics, patient-level bootstrap CI, confusion matrix, slices, error analysis, Grad-CAM |
 | `src/export.py` | ONNX export, TensorRT FP32/FP16 engines, PyTorch vs ONNX Runtime vs TensorRT comparison |
+| `src/bench_ort.py` | ONNX Runtime GPU latency diagnosis (node placement, cuDNN search modes, I/O binding) |
 | `src/infer.py` | Inference on new images with the ONNX model and an "uncertain" threshold |
 | `notebooks/run_on_colab.ipynb` | The full pipeline as run on a Colab T4 GPU |
 | `results/` | All metrics, tables and figures |
