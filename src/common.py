@@ -88,7 +88,7 @@ def preprocess_batch(gray_256: np.ndarray) -> np.ndarray:
     Input: N x 256 x 256 uint8 letterboxed images.
     Output: N x 3 x 224 x 224 float32, ready for PyTorch, ONNX Runtime or TensorRT.
     """
-    x = torch.from_numpy(np.ascontiguousarray(gray_256)).float().div(255.0)[:, None]
+    x = torch.from_numpy(np.array(gray_256, dtype=np.uint8)).float().div(255.0)[:, None]
     return normalize_batch(resize_to_input(x)).numpy().astype(np.float32)
 
 

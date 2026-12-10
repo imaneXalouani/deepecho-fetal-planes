@@ -19,11 +19,13 @@ dependencies:
   - pillow
   - tqdm
   - pyyaml
+  - tabulate
   - pip:
       - torch
       - torchvision
       - timm
       - onnx
+      - onnxscript
       - onnxruntime-gpu
       - grad-cam
       # TensorRT needs an NVIDIA GPU and is installed on that machine only:

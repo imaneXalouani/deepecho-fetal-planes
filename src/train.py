@@ -163,7 +163,7 @@ def main() -> None:
         epochs_without_gain, history = state["epochs_without_gain"], state["history"]
         print(f"Resumed from epoch {state['epoch']}")
 
-    t0 = time.time()
+    t0 = time.time() - (history[-1]["minutes"] * 60 if history else 0.0)   # keep counting after a resume
     for epoch in range(start_epoch, args.epochs + 1):
         model.train()
         running, seen = 0.0, 0
