@@ -79,6 +79,8 @@ python src/infer.py    path/to/image.png --threshold 0.5
 
 Or open `notebooks/run_on_colab.ipynb` in Google Colab with a T4 GPU and run all cells.
 
+Seeds are fixed, but GPU training is not bit-for-bit deterministic (cuDNN kernel selection), so a re-run reproduces the metrics within a small margin rather than to the last digit. The evaluation, export and comparison scripts are deterministic given a checkpoint.
+
 ## Web demo
 
 `app/demo.py` serves the exported ONNX model as a small web page (Gradio): upload an ultrasound image to get the predicted plane, the six probabilities, an "Uncertain (treat as Other)" verdict below a chosen confidence threshold, and an occlusion map showing which regions the decision depends on. It needs only the ONNX file, not PyTorch.
