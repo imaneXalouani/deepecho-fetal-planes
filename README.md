@@ -56,6 +56,8 @@ The ONNX file is stored with Git LFS (`git lfs install` before cloning to get th
 | `src/export.py` | ONNX export, TensorRT FP32/FP16 engines, PyTorch vs ONNX Runtime vs TensorRT comparison |
 | `src/bench_ort.py` | ONNX Runtime GPU latency diagnosis (node placement, cuDNN search modes, I/O binding) |
 | `src/infer.py` | Inference on new images with the ONNX model and an "uncertain" threshold |
+| `app/demo.py` | Gradio web demo: upload an image, see the plane, probabilities and an occlusion map (ONNX model only) |
+| `notebooks/demo_on_colab.ipynb` | Starts the web demo on Colab with a public link and test-set examples |
 | `notebooks/run_on_colab.ipynb` | The full pipeline as run on a Colab T4 GPU |
 | `results/` | All metrics, tables and figures |
 
@@ -76,6 +78,17 @@ python src/infer.py    path/to/image.png --threshold 0.5
 ```
 
 Or open `notebooks/run_on_colab.ipynb` in Google Colab with a T4 GPU and run all cells.
+
+## Web demo
+
+`app/demo.py` serves the exported ONNX model as a small web page (Gradio): upload an ultrasound image to get the predicted plane, the six probabilities, an "Uncertain (treat as Other)" verdict below a chosen confidence threshold, and an occlusion map showing which regions the decision depends on. It needs only the ONNX file, not PyTorch.
+
+```bash
+pip install gradio
+python app/demo.py --model plane_classifier.onnx            # local page at http://127.0.0.1:7860
+```
+
+On Colab, `notebooks/demo_on_colab.ipynb` downloads the model and some test images and prints a temporary public link.
 
 ## Data
 
